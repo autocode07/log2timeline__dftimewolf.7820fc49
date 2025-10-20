@@ -178,7 +178,7 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
       time.sleep(self._CHECK_FLOW_INTERVAL_SEC)
 
   # TODO: change object to more specific GRR type information.
-  def _DownloadFiles(self, client, flow_id):
+def _DownloadFiles(self, client, flow_id):
     """Download files from the specified flow.
 
     Args:
@@ -190,10 +190,6 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
     """
     output_file_path = os.path.join(
         self.output_path, '.'.join((flow_id, 'zip')))
-
-    if os.path.exists(output_file_path):
-      print('{0:s} already exists: Skipping'.format(output_file_path))
-      return None
 
     flow = client.Flow(flow_id)
     file_archive = flow.GetFilesArchive()
