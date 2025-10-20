@@ -32,17 +32,6 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
 
   _CLIENT_ID_REGEX = re.compile(r'^c\.[0-9a-f]{16}$', re.IGNORECASE)
 
-  def __init__(self, state, critical=False):
-    """Initializes a GRR flow module.
-
-    Args:
-      state (DFTimewolfState): recipe state.
-      critical (Optional[bool]): True if the module is critical, which causes
-          the entire recipe to fail if the module encounters an error.
-    """
-    super(GRRFlow, self).__init__(state, critical=critical)
-    self.keepalive = False
-
   # TODO: change object to more specific GRR type information.
   def _GetClientByHostname(self, hostname):
     """Searches GRR by hostname and get the latest active client.
