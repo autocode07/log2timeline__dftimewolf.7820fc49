@@ -32,6 +32,59 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
 
   _CLIENT_ID_REGEX = re.compile(r'^c\.[0-9a-f]{16}$', re.IGNORECASE)
 
+  # TODO: change object to more specific GRR type information.
+  def _AwaitFlow(self, client, flow_id):
+    """Waits for a specific GRR flow to complete.
+
+    Args:
+      client (object): GRR Client object in which to await the flow.
+      flow_id (str): GRR identifier of the flow to await.
+
+    Raises:
+      DFTimewolfError: if flow error encountered.
+    """
+    print('{0:s}: Waiting to finish'.format(flow_id))
+    while True:
+      try:
+        status = client.Flow(flow_id).Get().data
+      except grr_errors.UnknownError:
+        msg = 'Unable to stat flow {0:s} for host {1:s}'.format(
+            flow_id, client.data.os_info.fqdn.lower())
+        self.state.AddError(msg)
+        raise DFTimewolfError(
+            'Unable to stat flow {0:s} for host {1:s}'.format(
+                flow_id, client.data.os_info.fqdn.lower()))
+
+      if status.state == flows_pb2.FlowContext.ERROR:
+        # TODO(jbn): If one artifact fails, what happens? Test.
+        message = status.context.backtrace
+        if 'ArtifactNotRegisteredError' in status.context.backtrace:
+          message = status.context.backtrace.split('\n')[-2]
+        raise DFTimewolfError(
+            '{0:s}: FAILED! Message from GRR:\n{1:s}'.format(
+                flow_id, message))
+
+      if status.state == flows_pb2.FlowContext.TERMINATED:
+        print('{0:s}: Complete'.format(flow_id))
+        break
+      time.sleep(self._CHECK_FLOW_INTERVAL_SEC)
+
+  # TODO: change object to more specific GRR type information.
+  def _FindClients(self, hosts):
+    """Finds GRR clients given a list of hosts.
+
+    Args:
+      hosts (list[str]): FQDNs of hosts.
+
+    Returns:
+      list[object]: GRR client objects.
+    """
+    # TODO(tomchop): Thread this
+    clients = []
+    for host in hosts:
+      clients.append(self._GetClientByHostname(host))
+    return [client for client in clients if client is not None]
+
   def __init__(self, state, critical=False):
     """Initializes a GRR flow module.
 
@@ -95,22 +148,6 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
     return client
 
   # TODO: change object to more specific GRR type information.
-  def _FindClients(self, hosts):
-    """Finds GRR clients given a list of hosts.
-
-    Args:
-      hosts (list[str]): FQDNs of hosts.
-
-    Returns:
-      list[object]: GRR client objects.
-    """
-    # TODO(tomchop): Thread this
-    clients = []
-    for host in hosts:
-      clients.append(self._GetClientByHostname(host))
-    return [client for client in clients if client is not None]
-
-  # TODO: change object to more specific GRR type information.
   def _LaunchFlow(self, client, name, args):
     """Creates the specified flow, setting KeepAlive if requested.
 
@@ -139,43 +176,6 @@ class GRRFlow(GRRBaseModule):  # pylint: disable=abstract-method
       print('KeepAlive Flow:{0:s} scheduled'.format(keepalive_flow.flow_id))
 
     return flow_id
-
-  # TODO: change object to more specific GRR type information.
-  def _AwaitFlow(self, client, flow_id):
-    """Waits for a specific GRR flow to complete.
-
-    Args:
-      client (object): GRR Client object in which to await the flow.
-      flow_id (str): GRR identifier of the flow to await.
-
-    Raises:
-      DFTimewolfError: if flow error encountered.
-    """
-    print('{0:s}: Waiting to finish'.format(flow_id))
-    while True:
-      try:
-        status = client.Flow(flow_id).Get().data
-      except grr_errors.UnknownError:
-        msg = 'Unable to stat flow {0:s} for host {1:s}'.format(
-            flow_id, client.data.os_info.fqdn.lower())
-        self.state.AddError(msg)
-        raise DFTimewolfError(
-            'Unable to stat flow {0:s} for host {1:s}'.format(
-                flow_id, client.data.os_info.fqdn.lower()))
-
-      if status.state == flows_pb2.FlowContext.ERROR:
-        # TODO(jbn): If one artifact fails, what happens? Test.
-        message = status.context.backtrace
-        if 'ArtifactNotRegisteredError' in status.context.backtrace:
-          message = status.context.backtrace.split('\n')[-2]
-        raise DFTimewolfError(
-            '{0:s}: FAILED! Message from GRR:\n{1:s}'.format(
-                flow_id, message))
-
-      if status.state == flows_pb2.FlowContext.TERMINATED:
-        print('{0:s}: Complete'.format(flow_id))
-        break
-      time.sleep(self._CHECK_FLOW_INTERVAL_SEC)
 
   # TODO: change object to more specific GRR type information.
   def _DownloadFiles(self, client, flow_id):
