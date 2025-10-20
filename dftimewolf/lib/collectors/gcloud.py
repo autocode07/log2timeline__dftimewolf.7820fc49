@@ -175,26 +175,6 @@ class GoogleCloudCollector(module.BaseModule):
           'Try running:\n  $ gcloud auth application-default login')
       self.state.AddError(exception, critical=True)
 
-  def _GetDisksFromNames(self, disk_names):
-    """Gets disks from a project by disk name.
-
-    Args:
-      disk_names (list[str]): List of disk names to get from the project.
-
-    Returns:
-      list[GoogleComputeDisk]: List of GoogleComputeDisk objects to copy.
-    """
-    disks = []
-    for name in disk_names:
-      try:
-        disks.append(self.remote_project.compute.GetDisk(name))
-      except RuntimeError:
-        self.state.AddError(
-            'Disk "{0:s}" was not found in project {1:s}'.format(
-                name, self.remote_project.project_id),
-            critical=True)
-    return disks
-
   def _GetDisksFromInstance(self, instance_name, all_disks):
     """Gets disks to copy based on an instance name.
 
