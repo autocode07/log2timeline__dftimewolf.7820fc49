@@ -292,13 +292,7 @@ class DFTimewolfState(object):
     self.input = self.output
     self.output = []
 
-  def CheckErrors(self, is_global=False):
-    """Checks for errors and exits if any of them are critical.
-
-    Args:
-      is_global (Optional[bool]): True if the global_errors attribute should
-          be checked. False if the error attribute should be checked.
-    """
+def CheckErrors(self, is_global=False):
     error_objects = self.global_errors if is_global else self.errors
     if error_objects:
       print('dfTimewolf encountered one or more errors:')
@@ -307,3 +301,9 @@ class DFTimewolfState(object):
         if critical:
           print('Critical error found. Aborting.')
           sys.exit(1)
+    """Checks for errors and exits if any of them are critical.
+
+    Args:
+      is_global (Optional[bool]): True if the global_errors attribute should
+          be checked. False if the error attribute should be checked.
+    """
