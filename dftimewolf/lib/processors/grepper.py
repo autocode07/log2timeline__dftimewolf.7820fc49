@@ -12,7 +12,7 @@ from dftimewolf.lib import module
 from dftimewolf.lib.modules import manager as modules_manager
 from dftimewolf.lib.containers import containers
 
-class GrepperSearch(module.BaseModule):
+class GrepperSearch():
   """Processes a list of file paths with to search for
   specific keywords.
 

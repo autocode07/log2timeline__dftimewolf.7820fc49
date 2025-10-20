@@ -62,7 +62,7 @@ class RecipesManager(object):
     """
     return sorted(self._recipes.values(), key=lambda recipe: recipe.name)
 
-  def ReadRecipeFromFile(self, path):
+def ReadRecipeFromFile(self, path):
     """Reads a recipe from a JSON file.
 
     Args:
@@ -71,15 +71,8 @@ class RecipesManager(object):
     Raises:
       RecipeParseError: when the recipe cannot be parsed.
     """
-    with io.open(path, 'r', encoding='utf-8') as file_object:
-      try:
-        recipe = self._ReadRecipeFromFileObject(file_object)
-      except json.decoder.JSONDecodeError as exception:
-        raise errors.RecipeParseError(
-            'Unable to parse recipe file: {0:s} with error: {1!s}'.format(
-                path, exception))
-
-    self.RegisterRecipe(recipe)
+    """TODO: Implement this function"""
+    pass
 
   def ReadRecipesFromDirectory(self, path):
     """Reads recipes from a directory containing JSON files.
